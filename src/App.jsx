@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-
+import { useEffect, useState } from 'react';
+import { Link, Route, Routes } from 'react-router';
+import Formularz from './Formularz.jsx';
+import ListaSentencji from './ListaSentencji.jsx';
+import SentencjaChwili from './SentencjaChwili.jsx';
+import { MotywContext } from './MotywContext.js';
+import Szczegoly from './Szczegoly.jsx';
 function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Witaj w React</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+ const [lista, setLista] = useState([]);
+ const [status, setStatus] = useState('wczytywanie');
+ const [motyw, setMotyw] = useState('jasny');
+ useEffect(() => {
+ async function wczytaj() {
+ try {
+ const odpowiedz = await fetch('/sentencje.json');
+ const dane = await odpowiedz.json();
+ setLista(dane);
+ setStatus('gotowe');
+ } catch (blad) {
+ console.error(blad);
+ setStatus('blad');
+ }
+ }
+ wczytaj();
+ }, []);
+ function zmienMotyw() {
+ setMotyw(motyw === 'jasny' ? 'ciemny' : 'jasny');
+ }
+ function dodaj(tekst) {
+ const nowa = { id: Date.now(), tekst: tekst };
+ setLista([nowa, ...lista]);
+ }
+ return (
+ <main>
+ <h1>Sentencje</h1>
+ <nav>
+ <Link to="/">Sentencje</Link>
+ <Link to="/dodaj">Dodaj</Link>
+ <Link to="/chwila">Sentencja chwili</Link>
+ </nav>
+ <button onClick={zmienMotyw}>Motyw: {motyw}</button>
+ {status === 'wczytywanie' && <p>Wczytywanie…</p>}
+ {status === 'blad' && <p className="blad">Nie udało się wczytać sentencji.</p>}
+ <MotywContext value={motyw}>
+ {status === 'gotowe' && (
+ <Routes>
+ <Route path="/" element={<ListaSentencji lista={lista} />} />
+ <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
+ <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+ <Route path="/sentencja/:id" element={<Szczegoly lista={lista} />} />
+ </Routes>
+ )}
+ </MotywContext>
+ </main>
+ );
 }
-
-export default App
+export default App;
