@@ -4,6 +4,7 @@ import Formularz from './Formularz.jsx';
 import ListaSentencji from './ListaSentencji.jsx';
 import SentencjaChwili from './SentencjaChwili.jsx';
 import { MotywContext } from './MotywContext.js';
+import Szczegoly from './Szczegoly.jsx';
 function App() {
  const [lista, setLista] = useState([]);
  const [status, setStatus] = useState('wczytywanie');
@@ -46,6 +47,7 @@ function App() {
  <Route path="/" element={<ListaSentencji lista={lista} />} />
  <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
  <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+ <Route path="/sentencja/:id" element={<Szczegoly lista={lista} />} />
  </Routes>
  )}
  </MotywContext>
